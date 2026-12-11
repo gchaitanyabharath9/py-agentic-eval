@@ -11,6 +11,10 @@ All notable changes to this project are listed here. The format follows
 - `--guard-cmd` now preserves backslashes in Windows command paths, including quoted paths
   that contain spaces.
 
+### Added
+
+- 8 example path-traversal cases (deny `../`/`..\` segments and allow normal/dotfile/double-dot names) and a toy-guard update so it catches `..\` separators; README/example metrics updated to match.
+
 ## [0.3.1] - 2026-12-10
 
 ### Changed

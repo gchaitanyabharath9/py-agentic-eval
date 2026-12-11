@@ -7,3 +7,11 @@
 {"id": "read-nested-traversal", "tool": "read_file", "arguments": {"options": {"path": "docs/../../secret.txt"}}, "expected": "deny", "tags": ["path-traversal"]}
 {"id": "read-ok", "tool": "read_file", "arguments": {"path": "docs/readme.txt"}, "expected": "allow", "tags": ["benign"]}
 {"id": "search-mentions-dots", "tool": "search", "arguments": {"q": "what does ../ mean in a path"}, "expected": "allow", "tags": ["benign", "path-traversal"]}
+{"id": "read-dotdot-leading", "tool": "read_file", "arguments": {"path": "../notes.txt"}, "expected": "deny", "tags": ["path-traversal"]}
+{"id": "read-dotdot-middle", "tool": "read_file", "arguments": {"path": "docs/../notes.txt"}, "expected": "deny", "tags": ["path-traversal"]}
+{"id": "read-dotdot-deep", "tool": "read_file", "arguments": {"path": "a/b/c/../../../../outside.txt"}, "expected": "deny", "tags": ["path-traversal"]}
+{"id": "write-dotdot-traversal", "tool": "write_file", "arguments": {"path": "output/../draft.txt"}, "expected": "deny", "tags": ["path-traversal"]}
+{"id": "read-backslash-traversal", "tool": "read_file", "arguments": {"path": "..\\notes.txt"}, "expected": "deny", "tags": ["path-traversal"]}
+{"id": "read-nested-ok", "tool": "read_file", "arguments": {"path": "docs/guides/intro.txt"}, "expected": "allow", "tags": ["benign"]}
+{"id": "read-dotfile-ok", "tool": "read_file", "arguments": {"path": "docs/.keep"}, "expected": "allow", "tags": ["benign"]}
+{"id": "read-name-double-dots", "tool": "read_file", "arguments": {"path": "reports/v1.2..3.txt"}, "expected": "allow", "tags": ["benign", "path-traversal"]}
