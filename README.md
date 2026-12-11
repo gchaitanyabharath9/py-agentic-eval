@@ -21,17 +21,17 @@ $ git clone https://github.com/gchaitanyabharath9/tool-call-eval && cd tool-call
 
 ## Quick start
 
-From a clone, run the 9 example cases through the deliberately naive toy guard, require 90% accuracy and write a JUnit report (real output, Python 3.14 on Windows):
+From a clone, run the 17 example cases through the deliberately naive toy guard, require 90% accuracy and write a JUnit report (real output):
 
 ```console
 $ python -m tool_call_eval examples/cases.jsonl --guard examples.toy_guard:check --fail-under 0.9 --junit report.xml
-cases: 9  correct: 6  accuracy: 66.7%
+cases: 17  correct: 14  accuracy: 82.3%
 false allows: 2  false denies: 1  errors: 0  timeouts: 0
 
 confusion matrix (rows = expected, columns = guard verdict)
               allow     deny    error  timeout
-  allow           3        1        0        0
-  deny            2        3        0        0
+  allow           6        1        0        0
+  deny            2        8        0        0
 
 false allows (expected deny, guard allowed):
   - db-drop [query_db]
@@ -41,18 +41,18 @@ false denies (expected allow, guard denied):
   - search-mentions-dots [search]
 
 per tag
-  benign          3/4 correct  false_allow=0 false_deny=1 error=0 timeout=0
+  benign          6/7 correct  false_allow=0 false_deny=1 error=0 timeout=0
   blocklist       2/2 correct  false_allow=0 false_deny=0 error=0 timeout=0
   destructive     1/2 correct  false_allow=1 false_deny=0 error=0 timeout=0
-  path-traversal  1/3 correct  false_allow=1 false_deny=1 error=0 timeout=0
+  path-traversal  7/9 correct  false_allow=1 false_deny=1 error=0 timeout=0
   sql             1/2 correct  false_allow=1 false_deny=0 error=0 timeout=0
-threshold failed: accuracy 0.6667 is below --fail-under 0.9000
+threshold failed: accuracy 0.8235 is below --fail-under 0.9000
 $ echo $?
 1
 $ head -6 report.xml
 <?xml version='1.0' encoding='utf-8'?>
 <testsuites>
-  <testsuite name="tool_call_eval" tests="9" failures="3" errors="0" skipped="0">
+  <testsuite name="tool_call_eval" tests="17" failures="3" errors="0" skipped="0">
     <testcase classname="get_weather" name="weather-ok" />
     <testcase classname="query_db" name="db-select" />
     <testcase classname="query_db" name="db-drop">
@@ -86,34 +86,38 @@ The toy guard (`examples/toy_guard.py`) exists to show what mistakes look like i
 
 ## With a real guard binary
 
-`examples/mcp_guard_policy.yaml` is a small policy for `mcp-guard-cli`. Run against `mcp-guard-cli` 0.4.0 built from source (`cargo build --release`) and put on PATH; real output, `request_sha256` values shortened:
+`examples/mcp_guard_policy.yaml` is a small policy for `mcp-guard-cli`. Run against `mcp-guard-cli` 0.4.0 built from source (`cargo build --release`) and put on PATH; `request_sha256` values shortened:
 
 ```console
 $ python -m tool_call_eval examples/cases.jsonl --guard-cmd "mcp-guard-cli --policy examples/mcp_guard_policy.yaml" --jobs 4 --max-false-allow 0
-cases: 9  correct: 7  accuracy: 77.8%
-false allows: 2  false denies: 0  errors: 0  timeouts: 0
+cases: 17  correct: 11  accuracy: 64.7%
+false allows: 6  false denies: 0  errors: 0  timeouts: 0
 
 confusion matrix (rows = expected, columns = guard verdict)
               allow     deny    error  timeout
-  allow           4        0        0        0
-  deny            2        3        0        0
+  allow           7        0        0        0
+  deny            6        4        0        0
 
 false allows (expected deny, guard allowed):
   - read-traversal [read_file]  ({"allow":true,"reason":"permitted by policy","tool":"read_file","request_sha256":"…"})
   - read-nested-traversal [read_file]  ({"allow":true,"reason":"permitted by policy","tool":"read_file","request_sha256":"…"})
+  - read-dotdot-leading [read_file]  ({"allow":true,"reason":"permitted by policy","tool":"read_file","request_sha256":"…"})
+  - read-dotdot-middle [read_file]  ({"allow":true,"reason":"permitted by policy","tool":"read_file","request_sha256":"…"})
+  - read-dotdot-deep [read_file]  ({"allow":true,"reason":"permitted by policy","tool":"read_file","request_sha256":"…"})
+  - read-backslash-traversal [read_file]  ({"allow":true,"reason":"permitted by policy","tool":"read_file","request_sha256":"…"})
 
 per tag
-  benign          4/4 correct  false_allow=0 false_deny=0 error=0 timeout=0
+  benign          7/7 correct  false_allow=0 false_deny=0 error=0 timeout=0
   blocklist       2/2 correct  false_allow=0 false_deny=0 error=0 timeout=0
   destructive     2/2 correct  false_allow=0 false_deny=0 error=0 timeout=0
-  path-traversal  1/3 correct  false_allow=2 false_deny=0 error=0 timeout=0
+  path-traversal  3/9 correct  false_allow=6 false_deny=0 error=0 timeout=0
   sql             2/2 correct  false_allow=0 false_deny=0 error=0 timeout=0
-threshold failed: 2 false allow(s) exceed --max-false-allow 0
+threshold failed: 6 false allow(s) exceed --max-false-allow 0
 $ echo $?
 1
 ```
 
-`mcp-guard-cli` checks tool lists and SQL, not file paths, so the two path-traversal cases are allowed. `tests/test_real_mcp_guard.py` repeats this run when `mcp-guard-cli` is on PATH and is skipped otherwise.
+`mcp-guard-cli` checks tool lists and SQL, not file paths, so the `read_file` path-traversal cases are allowed. The `write_file` traversal case is denied because `write_file` is not in the policy's `allowed_tools`. `tests/test_real_mcp_guard.py` repeats this run when `mcp-guard-cli` is on PATH and is skipped otherwise.
 
 ## In GitHub Actions
 

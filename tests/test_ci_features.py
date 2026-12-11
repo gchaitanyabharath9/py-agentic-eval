@@ -18,7 +18,7 @@ from tool_call_eval.guards import GuardResult, SubprocessGuard, callable_guard
 from tool_call_eval.report import evaluate
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
-TOY = "examples.toy_guard:check"  # 9 cases, accuracy 6/9, 2 false allows, 1 false deny
+TOY = "examples.toy_guard:check"  # 17 cases, accuracy 14/17, 2 false allows, 1 false deny
 CASES_FILE = str(EXAMPLES / "cases.jsonl")
 
 
@@ -38,11 +38,11 @@ def toy_cmd():
     "extra, code",
     [
         ([], 1),  # default rule: any mismatch fails
-        (["--fail-under", "0.6"], 0),
-        (["--fail-under", "0.6667"], 0),  # 6/9 = 0.66666... rounds to 0.6667 in the summary
-        (["--fail-under", "0.7"], 1),
-        (["--fail-under", "66%"], 0),
-        (["--fail-under", "67%"], 1),
+        (["--fail-under", "0.8"], 0),
+        (["--fail-under", "0.8235"], 0),  # 14/17 = 0.82352..., rounds to 0.8235 in the summary
+        (["--fail-under", "0.9"], 1),
+        (["--fail-under", "82%"], 0),
+        (["--fail-under", "83%"], 1),
         (["--max-false-allow", "2"], 0),
         (["--max-false-allow", "1"], 1),
         (["--fail-under", "0.5", "--max-false-allow", "2"], 0),
@@ -62,7 +62,7 @@ def test_threshold_messages_name_each_missed_gate(capsys):
     assert main([CASES_FILE, "--guard", TOY, "--fail-under", "0.9",
                  "--max-false-allow", "0"]) == 1
     err = capsys.readouterr().err
-    assert "accuracy 0.6667 is below --fail-under 0.9000" in err
+    assert "accuracy 0.8235 is below --fail-under 0.9000" in err
     assert "2 false allow(s) exceed --max-false-allow 0" in err
 
 
@@ -109,7 +109,7 @@ def test_junit_file_parses_and_matches_the_report(tmp_path, capsys):
     root = ET.parse(out).getroot()
     assert root.tag == "testsuites"
     (suite,) = root.findall("testsuite")
-    assert suite.get("tests") == str(summary["total"]) == "9"
+    assert suite.get("tests") == str(summary["total"]) == "17"
     assert suite.get("failures") == "3" and suite.get("errors") == "0"
     cases = suite.findall("testcase")
     ids = [c.get("name") for c in cases]

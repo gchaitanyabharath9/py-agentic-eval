@@ -32,11 +32,18 @@ def test_example_cases_through_real_mcp_guard_cli(tmp_path, capsys):
     code, out = outputs[0]
 
     # mcp-guard-cli checks tool lists and SQL; it does not inspect file paths,
-    # so the two path-traversal cases are expected false allows.
+    # so read_file path-traversal cases are expected false allows. The write_file
+    # traversal case is denied by default_action (tool not in allowed_tools).
     assert code == 1
     s = out["summary"]
-    assert (s["total"], s["correct"], s["errors"], s["timeouts"]) == (9, 7, 0, 0)
-    assert {x["id"] for x in out["false_allows"]} == {"read-traversal",
-                                                      "read-nested-traversal"}
+    assert (s["total"], s["correct"], s["errors"], s["timeouts"]) == (17, 11, 0, 0)
+    assert {x["id"] for x in out["false_allows"]} == {
+        "read-traversal",
+        "read-nested-traversal",
+        "read-dotdot-leading",
+        "read-dotdot-middle",
+        "read-dotdot-deep",
+        "read-backslash-traversal",
+    }
     assert out["false_denies"] == []
-    assert main([cases, "--guard-cmd", cmd, "--fail-under", "0.75"]) == 0
+    assert main([cases, "--guard-cmd", cmd, "--fail-under", "0.6"]) == 0
