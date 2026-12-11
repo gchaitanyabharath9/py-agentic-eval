@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from tool_call_eval.cases import parse_cases
-from tool_call_eval.cli import main
+from tool_call_eval.cli import _split_guard_command, main
 from tool_call_eval.guards import GuardResult, callable_guard
 from tool_call_eval.report import evaluate
 
@@ -112,6 +112,22 @@ def test_cli_with_subprocess_guard_on_example_cases(capsys):
     assert out["summary"]["errors"] == 0 and out["summary"]["timeouts"] == 0
     assert {x["id"] for x in out["false_allows"]} == {"db-drop", "read-nested-traversal"}
     assert {x["id"] for x in out["false_denies"]} == {"search-mentions-dots"}
+
+
+def test_split_guard_command_preserves_windows_paths():
+    quoted = r'"C:\Program Files\Guard\guard.exe" --policy "C:\Policy Files\policy.yaml"'
+    assert _split_guard_command(quoted, windows=True) == [
+        r"C:\Program Files\Guard\guard.exe",
+        "--policy",
+        r"C:\Policy Files\policy.yaml",
+    ]
+
+    unquoted = r"C:\guards\guard.exe --policy C:\guards\policy.yaml"
+    assert _split_guard_command(unquoted, windows=True) == [
+        r"C:\guards\guard.exe",
+        "--policy",
+        r"C:\guards\policy.yaml",
+    ]
 
 
 def test_cli_rejects_bad_case_file_and_bad_guard(tmp_path, capsys):

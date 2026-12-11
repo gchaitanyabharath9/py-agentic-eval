@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `--guard-cmd` now preserves backslashes in Windows command paths, including quoted paths
+  that contain spaces.
+
 ## [0.3.1] - 2026-12-10
 
 ### Changed

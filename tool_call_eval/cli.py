@@ -7,6 +7,7 @@ Exit status: 0 pass, 1 fail (a mismatch, or a missed threshold when
 from __future__ import annotations
 
 import argparse
+import os
 import shlex
 import sys
 from collections.abc import Sequence
@@ -19,6 +20,22 @@ from .report import Report, evaluate
 EXIT_OK = 0
 EXIT_MISMATCH = 1
 EXIT_USAGE = 2
+
+
+def _split_guard_command(command: str, *, windows: bool | None = None) -> list[str]:
+    """Split a guard command without treating Windows path separators as escapes."""
+    if windows is None:
+        windows = os.name == "nt"
+    parts = shlex.split(command, posix=not windows)
+    if not windows:
+        return parts
+
+    return [
+        part[1:-1]
+        if len(part) >= 2 and part[0] == part[-1] and part[0] in {'"', "'"}
+        else part
+        for part in parts
+    ]
 
 
 def _fraction(text: str) -> float:
@@ -130,7 +147,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         if args.guard_cmd is not None:
-            guard = SubprocessGuard(shlex.split(args.guard_cmd), timeout=args.timeout,
+            guard = SubprocessGuard(_split_guard_command(args.guard_cmd), timeout=args.timeout,
                                     retries=args.retries)
         else:
             guard = callable_guard(load_callable(args.guard))
