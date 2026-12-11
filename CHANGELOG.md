@@ -2,7 +2,7 @@
 
 All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
-[Semantic Versioning](https://semver.org/). Nothing has been published to PyPI.
+[Semantic Versioning](https://semver.org/). PyPI has 0.3.1 and later; earlier versions exist only as GitHub tags.
 
 ## [Unreleased]
 
@@ -70,6 +70,7 @@ integration) and was removed.
 
 - Initial placeholder repository.
 
-[Unreleased]: https://github.com/gchaitanyabharath9/tool-call-eval/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/gchaitanyabharath9/tool-call-eval/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/gchaitanyabharath9/tool-call-eval/releases/tag/v0.3.1
 [0.3.0]: https://github.com/gchaitanyabharath9/tool-call-eval/releases/tag/v0.3.0
 [0.1.0]: https://github.com/gchaitanyabharath9/tool-call-eval/releases/tag/v0.1.0
