@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tool-call-eval"
-version = "0.3.1"
+version = "0.3.2"
 description = "Evaluate agent tool-call guards: run JSONL test cases through an allow/deny guard and report accuracy, false allows and JUnit XML."
 readme = "README.md"
 requires-python = ">=3.10"
